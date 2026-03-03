@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920">
+  <title>Smart Living Dashboard</title>
+
+  <!-- Google Cast Receiver SDK (CAF) -->
+  <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <meta name="description" content="Chromecast用 Smart Living Dashboard - 時計、天気、名言、音楽を美しく表示">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Inter:wght@200;300;400;600;700&family=Outfit:wght@200;300;400;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Weather Icons (via CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- YouTube fullscreen background layer (behind dashboard) -->
+  <div id="youtube-bg-layer">
+    <div id="youtube-iframe-player"></div>
+  </div>
+
+  <div class="dashboard-container" id="dashboard-container">
+    <div class="dashboard">
+      <!-- Background gradient overlay -->
+      <div class="bg-gradient"></div>
+
+      <!-- ===== 左上: 時計 ===== -->
+      <section class="card card-clock" id="clock-card">
+        <div class="card-inner">
+          <div class="clock-time" id="clock-time">00:00</div>
+          <div class="clock-seconds" id="clock-seconds">00</div>
+          <div class="clock-date" id="clock-date">2026年1月1日（木）</div>
+        </div>
+      </section>
+
+      <!-- ===== 右上: 天気 ===== -->
+      <section class="card card-weather" id="weather-card">
+        <div class="card-inner">
+          <div class="weather-top">
+            <i class="wi" id="weather-icon"></i>
+            <div class="weather-temp" id="weather-temp">--°</div>
+          </div>
+          <div class="weather-desc" id="weather-desc">--</div>
+          <div class="weather-details">
+            <div class="weather-detail">
+              <span class="weather-detail-label">湿度</span>
+              <span class="weather-detail-value" id="weather-humidity">--%</span>
+            </div>
+            <div class="weather-detail">
+              <span class="weather-detail-label">風速</span>
+              <span class="weather-detail-value" id="weather-wind">-- m/s</span>
+            </div>
+            <div class="weather-detail">
+              <span class="weather-detail-label">体感</span>
+              <span class="weather-detail-value" id="weather-feels">--°</span>
+            </div>
+          </div>
+          <div class="weather-location" id="weather-location">--</div>
+        </div>
+      </section>
+
+      <!-- ===== 右上〜右中: YouTube プレーヤー ===== -->
+      <section class="card card-youtube" id="youtube-card">
+        <div class="card-inner">
+          <div class="youtube-container">
+            <!-- CAF native player for direct media streams (MP4, HLS) -->
+            <cast-media-player id="cast-player"></cast-media-player>
+            <!-- Thumbnail fallback for Chromecast (iframe video doesn't render) -->
+            <img id="youtube-thumbnail" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="youtube-info">
+            <div class="youtube-now-playing">♫ NOW PLAYING</div>
+            <div class="youtube-title" id="youtube-title">Lo-Fi Hip Hop Radio</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 左下: ニュース ===== -->
+      <section class="card card-news" id="news-card">
+        <div class="card-inner">
+          <div class="news-header">
+            <span class="news-badge">📰 NEWS</span>
+          </div>
+          <ul class="news-list" id="news-list">
+            <!-- JS で挿入 -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== 右下: 名言 ===== -->
+      <section class="card card-quote" id="quote-card">
+        <div class="card-inner">
+          <div class="quote-icon">❝</div>
+          <blockquote class="quote-text" id="quote-text">読み込み中...</blockquote>
+          <cite class="quote-author" id="quote-author">--</cite>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

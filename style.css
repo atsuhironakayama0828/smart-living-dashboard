@@ -1,0 +1,597 @@
+/* ============================================
+   Smart Living Dashboard - Style
+   Glassmorphism + Dark Mode + Bento Grid
+   Target: 1920x1080 (Chromecast TV)
+   ============================================ */
+
+/* --- Reset & Base --- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Color Palette */
+  --bg-primary: #0a0a1a;
+  --bg-secondary: #12122a;
+  /* Make glass-bg slightly more opaque to compensate for removed blur */
+  --glass-bg: rgba(25, 25, 40, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+  --text-primary: #f0f0f5;
+  --text-secondary: rgba(240, 240, 245, 0.6);
+  --text-tertiary: rgba(240, 240, 245, 0.35);
+  --accent-blue: #5e9eff;
+  --accent-purple: #a78bfa;
+  --accent-orange: #f59e42;
+  --accent-pink: #f472b6;
+  --accent-teal: #2dd4bf;
+
+  /* Spacing */
+  --grid-gap: 24px;
+  --card-radius: 28px;
+  --card-padding: 36px;
+
+  /* Fonts */
+  --font-display: 'Outfit', 'Inter', 'Noto Sans JP', sans-serif;
+  --font-body: 'Inter', 'Noto Sans JP', sans-serif;
+  --font-jp: 'Noto Sans JP', sans-serif;
+}
+
+html,
+body {
+  /* Remove fixed width/height to allow flexbox scaling */
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Scaling container to keep 1920x1080 design but fit available screen */
+.dashboard-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  z-index: 1; /* Above YouTube background layer */
+}
+
+/* --- Animated Background --- */
+.bg-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 900px 600px at 15% 20%, rgba(94, 158, 255, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 80% 75%, rgba(167, 139, 250, 0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 400px at 50% 50%, rgba(45, 212, 191, 0.06) 0%, transparent 70%);
+  /* Animation removed for Chromecast performance and to stop flickering */
+}
+
+/* --- Dashboard Grid --- */
+.dashboard {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  padding: var(--grid-gap);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: var(--grid-gap);
+  z-index: 1;
+}
+
+/* --- Glass Card Base --- */
+.card {
+  position: relative;
+  border-radius: var(--card-radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  /* BACKDROP-FILTER is completely disabled for Chromecast: 
+     It severely breaks iframe z-indexing (stacking contexts) and causes 
+     massive GPU thrashing/flickering on weak hardware. */
+  box-shadow:
+    0 8px 32px var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.4s ease;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--card-padding);
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+}
+
+/* --- Grid Placement --- */
+
+/* 時計: 左上 (2列分) */
+.card-clock {
+  grid-column: 1 / 2;
+  grid-row: 1 / 2;
+}
+
+/* 天気: 右上 */
+.card-weather {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+}
+
+/* YouTube: 中央〜下 (2行分) */
+.card-youtube {
+  grid-column: 3 / 4;
+  grid-row: 1 / 3;
+}
+
+/* ニュース: 左中〜左下 */
+.card-news {
+  grid-column: 1 / 2;
+  grid-row: 2 / 4;
+}
+
+/* 名言: 中央下 (2列分を占有) */
+.card-quote {
+  grid-column: 2 / 3;
+  grid-row: 2 / 4;
+}
+
+/* ================================================
+   CARD STYLES
+   ================================================ */
+
+/* --- Clock --- */
+.card-clock .card-inner {
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.clock-time {
+  font-family: var(--font-display);
+  font-size: 7rem;
+  font-weight: 200;
+  letter-spacing: -4px;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.clock-seconds {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: var(--accent-blue);
+  opacity: 0.6;
+  margin-top: -8px;
+  margin-left: 4px;
+}
+
+.clock-date {
+  font-family: var(--font-jp);
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  letter-spacing: 2px;
+}
+
+/* --- Weather --- */
+.card-weather {
+  background: linear-gradient(135deg, rgba(94, 158, 255, 0.08), var(--glass-bg));
+}
+
+.card-weather .card-inner {
+  justify-content: space-between;
+}
+
+.weather-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.weather-top .wi {
+  font-size: 4rem;
+  color: var(--accent-orange);
+  filter: drop-shadow(0 0 12px rgba(245, 158, 66, 0.3));
+}
+
+.weather-temp {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 200;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.weather-desc {
+  font-family: var(--font-jp);
+  font-size: 1.3rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.weather-details {
+  display: flex;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.weather-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weather-detail-label {
+  font-family: var(--font-jp);
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.weather-detail-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.weather-location {
+  font-family: var(--font-jp);
+  font-size: 0.9rem;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+
+/* --- YouTube --- */
+.card-youtube {
+  background: linear-gradient(180deg, rgba(167, 139, 250, 0.06), var(--glass-bg));
+}
+
+.card-youtube .card-inner {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.youtube-container {
+  flex: 1;
+  /* Take up all available space above the info bar */
+  width: 100%;
+  /* Removed border-radius and overflow:hidden to prevent Chromecast hardware clipping bug */
+  background-color: transparent;
+  /* fallback background */
+  display: flex;
+  /* force iframe to fill */
+}
+
+.youtube-container iframe,
+.youtube-container #youtube-player {
+  width: 100%;
+  height: 100%;
+  border: none;
+  position: relative;
+  z-index: 5;
+  /* Ensure iframe is firmly above glass backgrounds */
+  /* Removed border-radius to prevent Chromecast hardware clipping bug */
+  /* Removed translateZ and backface hacks to prevent black screen issue */
+}
+
+.youtube-info {
+  padding: 20px 28px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 100%);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  /* pointer-events removed so it acts like normal block */
+}
+
+/* --- CAF Native Player Customization --- */
+cast-media-player {
+  /* Hide default title, subtitle, and watermark overlays to keep our clean UI */
+  --theme-font-family: var(--font-body);
+  --playback-logo-image: none;
+  --theme-text-color: transparent;
+  --theme-track-color: transparent;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- YouTube Fullscreen Background Layer --- */
+/* In browser mode: visible fullscreen behind dashboard.
+   In Chromecast mode: positioned off-screen to keep audio playing
+   while thumbnail is shown in the YouTube card. */
+#youtube-bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  background: #000;
+  display: none;
+}
+/* Hidden but audio-active: move off-screen instead of display:none */
+#youtube-bg-layer.audio-only {
+  display: block !important;
+  left: -200vw;
+  pointer-events: none;
+}
+#youtube-bg-layer #youtube-iframe-player,
+#youtube-bg-layer iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.youtube-now-playing {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+  /* Animation removed for performance */
+}
+
+.youtube-title {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* --- News --- */
+.card-news {
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.06), var(--glass-bg));
+}
+
+.card-news .card-inner {
+  gap: 16px;
+}
+
+.news-header {
+  display: flex;
+  align-items: center;
+}
+
+.news-badge {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.news-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.news-item {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.3s ease, transform 0.3s ease;
+  animation: newsSlideIn 0.6s ease-out backwards;
+}
+
+.news-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.news-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.news-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.news-item:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+.news-item:nth-child(5) {
+  animation-delay: 0.5s;
+}
+
+@keyframes newsSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.news-item-title {
+  font-family: var(--font-jp);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-item-source {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+
+/* --- Quote --- */
+.card-quote {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.06), rgba(167, 139, 250, 0.06));
+}
+
+.card-quote .card-inner {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.quote-icon {
+  font-size: 4rem;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0.6;
+}
+
+.quote-text {
+  font-family: var(--font-jp);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--text-primary);
+  max-width: 90%;
+  animation: quoteFadeIn 1s ease-out;
+}
+
+.quote-author {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--accent-purple);
+  font-style: normal;
+  letter-spacing: 1px;
+  opacity: 0.8;
+  animation: quoteFadeIn 1.2s ease-out;
+}
+
+.quote-author::before {
+  content: '— ';
+}
+
+@keyframes quoteFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Card entrance animation --- */
+.card {
+  animation: cardAppear 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.card-clock {
+  animation-delay: 0.1s;
+}
+
+.card-weather {
+  animation-delay: 0.2s;
+}
+
+.card-youtube {
+  animation-delay: 0.3s;
+}
+
+.card-news {
+  animation-delay: 0.4s;
+}
+
+.card-quote {
+  animation-delay: 0.5s;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* --- Subtle glow accents on individual cards --- */
+.card-clock::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  width: 60%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(94, 158, 255, 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.card-weather::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  right: -20%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(245, 158, 66, 0.06), transparent 70%);
+  pointer-events: none;
+}
+
+.card-quote::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -20%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.06), transparent 70%);
+  pointer-events: none;
+}
